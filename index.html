@@ -1,0 +1,189 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ICT - CP E-SHILOH WEBSITE EXAM</title>
+  <style>
+    :root { --navy: #0b1f3a; --blue: #1d5fd1; --line: #d9e0ea; --gray: #586579; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f9; color: #172033; font: 16px/1.6 system-ui, sans-serif; }
+    header { background: var(--navy); color: #fff; padding: 18px 20px; font-weight: 700; text-align: center; border-bottom: 4px solid var(--blue); }
+    footer { color: var(--gray); text-align: center; padding: 20px; font-size: .85rem; }
+    main { max-width: 1080px; min-height: 75vh; margin: auto; padding: 28px 16px; }
+    h1, h2, h3 { line-height: 1.3; margin-top: 0; color: var(--navy); }
+    .card { max-width: 720px; margin: 0 auto 18px; padding: 28px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+    .card.wide { max-width: none; }
+    .step { max-width: 720px; margin: 0 auto 8px; display: flex; justify-content: space-between; color: var(--gray); font-size: .9rem; }
+    progress { display: block; width: 100%; max-width: 720px; height: 6px; margin: 0 auto 18px; accent-color: var(--blue); }
+    .actions { display: flex; justify-content: space-between; gap: 12px; max-width: 720px; margin: auto; }
+    .btn { padding: 12px 26px; border: 2px solid var(--blue); border-radius: 8px; background: var(--blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    .ghost { background: #fff; color: var(--blue); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    input[type=text], textarea { width: 100%; padding: 12px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+    textarea { min-height: 160px; }
+    .code { min-height: 420px; background: #101827; color: #e5edff; font-family: monospace; white-space: pre; tab-size: 2; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    iframe { width: 100%; height: 380px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    video { width: 100%; border-radius: 8px; background: #000; }
+    #slot video { display: block; max-width: 720px; margin: 12px auto 0; }
+    .err { min-height: 24px; color: #c0283c; text-align: center; margin: 4px 0; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } .card { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <header>ICT - CP E-SHILOH WEBSITE EXAM</header>
+  <main id="app"></main>
+  <footer>A research project</footer>
+  <script>
+const RAW_ACTIVITIES = [
+  ["Create a page titled “My Profile” with a main heading “About Me” and one paragraph that introduces yourself by name.", ""],
+  ["Create a page with the main heading “My Favorite Foods” and a bulleted list: Pizza, Burger, Ice Cream.", ""],
+  ["Create a page with the main heading “My Daily Routine” and a numbered list: Wake up, Eat breakfast, Go to school.", ""],
+  ["Create a page with the main heading “My Favorite Animal” and a picture from the file dog.jpg, described as “A cute dog”.", ""],
+  ["Create a page with the main heading “Visit Google” and a “Click Here” link that opens https://www.google.com.", ""],
+  ["Create a page titled “My Hobbies” with the main heading “My Favorite Hobbies” and a bulleted list of three hobbies.", ""],
+  ["Create a personal profile page titled “My Personal Profile” with the main heading “About Me”, a welcome paragraph with your name, a smaller heading “My Hobbies”, and a bulleted list of three hobbies.", ""],
+  ["Create a page titled “My Favorite Animals” with a main heading. For a dog and a cat, add a smaller heading, a picture (dog.jpg, cat.jpg) with a description for people who can’t see it, and one sentence about the animal.", ""],
+  ["Create a page about your dream career with a main heading, the career name as a smaller heading, a picture, a paragraph explaining your choice, and a “Skills Needed” heading with a bulleted list of three skills.", ""],
+  ["Create a page about your favorite song: a main heading “My Favorite Song”, the song title, the artist, an “About the Song” section, and a “My Favorite Part” section. In your own words, explain why you like that part, in bold and italic.", ""]
+];
+
+const TITLES = ["My Profile", "My Favorite Foods", "My Daily Routine", "My Favorite Animal", "Visit Google", "My Hobbies", "My Personal Profile", "My Favorite Animals", "My Dream Career", "My Favorite Song"];
+const starter = n => `<!DOCTYPE html>
+<html>
+<head>
+  <title>${TITLES[n]}</title>
+</head>
+<body>
+
+
+</body>
+</html>`;
+
+const vid = document.createElement("video");
+vid.controls = true;
+vid.playsInline = true;
+vid.src = "tutorial.mp4";
+
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+const ans = { pre: [], post: [] };
+const LABEL = { pre: "Pretest", post: "Post-test" };
+let who = "", stage = "pre", i = 0;
+
+function home() {
+  app.innerHTML = `
+    <div class="card">
+      <h1>HTML Coding: Video Lesson Assessment</h1>
+      <p>Welcome, Grade 12 ICT - Computer Programming students! You will write your own HTML code in a pretest, watch a video lesson, then take a post-test with the same activities. Each test has 10 coding tasks.</p>
+      <input type="text" id="who" placeholder="Full name">
+      <button class="btn" id="start">Start the pretest</button>
+      <p class="err" id="err"></p>
+    </div>`;
+  $("start").onclick = () => {
+    who = $("who").value.trim();
+    if (who) { stage = "pre"; i = 0; scrollTo(0, 0); activity(); }
+    else $("err").textContent = "Enter your name first.";
+  };
+}
+
+function video() {
+  app.innerHTML = `
+    <div class="card">
+      <h2>HTML Video Lesson</h2>
+      <div id="slot"></div>
+      <p><label><input type="checkbox" id="done"> I have finished watching the video</label></p>
+      <button class="btn" id="cont" disabled>Continue to the post-test</button>
+    </div>`;
+  $("slot").appendChild(vid);
+  $("done").onchange = e => $("cont").disabled = !e.target.checked;
+  $("cont").onclick = () => { vid.pause(); stage = "post"; i = 0; scrollTo(0, 0); activity(); };
+}
+
+function activity() {
+  const a = ans[stage];
+  if (a[i] === undefined) a[i] = starter(i);
+  const q = RAW_ACTIVITIES[i], last = i === RAW_ACTIVITIES.length - 1;
+  app.innerHTML = `
+    <div class="step"><b>${LABEL[stage]}</b><span>${i + 1} of ${RAW_ACTIVITIES.length}</span></div>
+    <progress value="${i + 1}" max="${RAW_ACTIVITIES.length}"></progress>
+    ${stage === "post" ? `<div class="card wide">
+      <button class="btn ghost" id="guide">Show video guide</button>
+      <div id="slot" hidden></div>
+    </div>` : ""}
+    <div class="card wide">
+      <h3>${esc(q[0])}</h3>
+      <div class="grid">
+        <textarea class="code" id="in" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Write your HTML code here">${esc(a[i])}</textarea>
+        <div>
+          <p>Tab title: <b id="tab"></b></p>
+          <iframe id="view" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox" title="Your result"></iframe>
+        </div>
+      </div>
+    </div>
+    <p class="err" id="err"></p>
+    <div class="actions">
+      <button class="btn ghost" id="back" ${i ? "" : "disabled"}>Back</button>
+      <button class="btn" id="next">${last ? "Submit" : "Next"}</button>
+    </div>`;
+
+  if (stage === "post") {
+    $("slot").appendChild(vid);
+    $("guide").onclick = () => {
+      const slot = $("slot");
+      slot.hidden = !slot.hidden;
+      if (slot.hidden) vid.pause();
+      $("guide").textContent = slot.hidden ? "Show video guide" : "Hide video guide";
+    };
+  }
+
+  const box = $("in");
+  box.oninput = () => { a[i] = box.value; preview(box.value); };
+  preview(box.value);
+
+  $("back").onclick = () => { i--; scrollTo(0, 0); activity(); };
+  $("next").onclick = () => {
+    if (a[i].trim() === starter(i).trim()) $("err").textContent = "Complete the code before continuing.";
+    else if (!last) { i++; scrollTo(0, 0); activity(); }
+    else if (stage === "pre") { vid.pause(); scrollTo(0, 0); video(); }
+    else { scrollTo(0, 0); results(); }
+  };
+}
+
+function preview(code) {
+  const helper = '<base target="_blank"><script>addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href^=\'#\']");if(!a)return;e.preventDefault();var id=a.getAttribute("href").slice(1),t=document.getElementById(id)||document.getElementsByName(id)[0];if(t)t.scrollIntoView();else scrollTo(0,0)})<\/script>';
+  const doctype = code.match(/^\s*<!doctype[^>]*>/i);
+  const head = doctype ? doctype[0] : "";
+  $("view").srcdoc = head + helper + code.slice(head.length);
+  $("tab").textContent = new DOMParser().parseFromString(code, "text/html").title || "(none)";
+}
+
+function results() {
+  const text = [
+    `Participant: ${who}`,
+    ...["pre", "post"].flatMap(k => [
+      `\n===== ${LABEL[k].toUpperCase()} =====`,
+      ...RAW_ACTIVITIES.map((a, n) => `\nActivity ${n + 1}: ${a[0]}\n${ans[k][n] ?? ""}`)
+    ])
+  ].join("\n");
+  app.innerHTML = `
+    <div class="card">
+      <h2>Your responses</h2>
+      <p>Copy your responses and send them to the researcher.</p>
+      <textarea id="out" readonly>${esc(text)}</textarea>
+      <button class="btn" id="copy">Copy responses</button>
+    </div>`;
+  $("copy").onclick = () => {
+    $("out").select();
+    document.execCommand("copy");
+    $("copy").textContent = "Copied";
+  };
+}
+
+onbeforeunload = () => who ? true : undefined;
+home();
+  </script>
+</body>
+</html>
